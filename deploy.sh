@@ -21,7 +21,7 @@ function deploy_green {
     docker compose up -d --build
     docker compose restart nginx
     echo "GREEN is now active."
-}
+} 
 
 function status {
     echo "Containers status:"
