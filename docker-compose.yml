@@ -1,0 +1,42 @@
+version: "3.8"
+services:
+  app_blue:
+    image: "${BLUE_IMAGE}"
+    environment:
+      - RELEASE_ID=${RELEASE_ID_BLUE}
+      - APP_POOL=blue
+      - PORT=${PORT:-3000}
+    ports:
+      - "${BLUE_PORT}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 2
+
+  app_green:
+    image: "${GREEN_IMAGE}"
+    environment:
+      - RELEASE_ID=${RELEASE_ID_GREEN}
+      - APP_POOL=green
+      - PORT=${PORT:-3000}
+    ports:
+      - "${GREEN_PORT}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 2
+
+  nginx:
+    image: nginx:stable
+    volumes:
+      - ./nginx/nginx.template.conf:/etc/nginx/nginx.template.conf:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+    env_file: .env
+    ports:
+      - "${NGINX_PORT}:8080"
+    command: ["/entrypoint.sh"]
+    depends_on:
+      - app_blue
+      - app_green
