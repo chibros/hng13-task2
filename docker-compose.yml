@@ -1,42 +1,33 @@
-version: "3.8"
 services:
   app_blue:
-    image: "${BLUE_IMAGE}"
-    environment:
-      - RELEASE_ID=${RELEASE_ID_BLUE}
-      - APP_POOL=blue
-      - PORT=${PORT:-3000}
+    build: ./blue
+    container_name: app_blue
     ports:
-      - "${BLUE_PORT}:3000"
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:3000/healthz"]
-      interval: 5s
-      timeout: 2s
-      retries: 2
+      - "8081:80"
+    networks:
+      - appnet
 
   app_green:
-    image: "${GREEN_IMAGE}"
-    environment:
-      - RELEASE_ID=${RELEASE_ID_GREEN}
-      - APP_POOL=green
-      - PORT=${PORT:-3000}
+    build: ./green
+    container_name: app_green
     ports:
-      - "${GREEN_PORT}:3000"
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:3000/healthz"]
-      interval: 5s
-      timeout: 2s
-      retries: 2
+      - "8082:80"
+    networks:
+      - appnet
 
   nginx:
-    image: nginx:stable
-    volumes:
-      - ./nginx/nginx.template.conf:/etc/nginx/nginx.template.conf:ro
-      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
-    env_file: .env
+    image: nginx:latest
+    container_name: nginx
     ports:
-      - "${NGINX_PORT}:8080"
-    command: ["/entrypoint.sh"]
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
       - app_blue
       - app_green
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
